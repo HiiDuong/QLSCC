@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thống kê - Sổ Cược Đầu Tư</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #020617;
+      --bg-card: rgba(8, 16, 35, 0.98);
+      --bg-card-soft: rgba(10, 20, 45, 0.9);
+      --bg-sidebar: rgba(3, 10, 26, 0.97);
+
+      --accent: #3b82f6;
+      --accent-strong: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.22);
+
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+
+      --danger: #f97373;
+      --warning: #fbbf24;
+      --success: #22c55e;
+
+      --border-subtle: rgba(148, 163, 184, 0.25);
+      --shadow-soft: 0 26px 60px rgba(15, 23, 42, 0.95);
+      --radius-xl: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.22), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(30, 64, 175, 0.42), transparent 55%),
+        #020617;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.98) 0%, rgba(7,12,30,0.98) 55%, rgba(2,6,23,0.98) 100%);
+      border-right: 1px solid rgba(15, 23, 42, 0.9);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset-block: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      box-shadow: 18px 0 45px rgba(15, 23, 42, 0.9);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 210deg, #1d4ed8, #22d3ee, #0ea5e9, #60a5fa, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      font-weight: 800;
+      font-size: 18px;
+      position: relative;
+      box-shadow:
+        0 0 20px rgba(59, 130, 246, 0.75),
+        0 0 4px rgba(15, 23, 42, 0.9);
+    }
+
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #1e293b, #020617);
+    }
+
+    .brand-logo span { position: relative; z-index: 1; }
+
+    .brand-text-title {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin: 8px 4px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+    }
+
+    .nav-item { margin-bottom: 5px; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease-out;
+      background: radial-gradient(circle at 0 0, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link span.icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #0b1220, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #9ca3af;
+      box-shadow: inset 0 0 0 1px rgba(30, 64, 175, 0.5);
+    }
+
+    .nav-link:hover {
+      color: #e5e7eb;
+      border-color: rgba(56, 189, 248, 0.6);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(15,23,42,0.95);
+    }
+
+    .nav-link.active {
+      color: #f9fafb;
+      border-color: rgba(56, 189, 248, 0.9);
+      background:
+        linear-gradient(120deg, rgba(15,23,42,1) 0%, rgba(15,23,42,0.98) 30%, rgba(8,47,73,0.98) 100%);
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.5),
+        0 16px 40px rgba(37, 99, 235, 0.7);
+    }
+
+    .nav-link.active span.icon {
+      color: #e0f2fe;
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.8),
+        0 0 15px rgba(56, 189, 248, 0.9);
+    }
+
+    .logout-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: radial-gradient(circle at 0 0, rgba(127,29,29,0.26), rgba(15,23,42,1));
+      color: #fecaca;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease-out;
+      box-shadow: 0 10px 30px rgba(127,29,29,0.7);
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-1px);
+      background: radial-gradient(circle at 10% 0, rgba(248,113,113,0.4), rgba(15,23,42,1));
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    /* MAIN */
+
+    .main {
+      margin-left: 260px;
+      padding: 22px 26px 32px;
+      width: calc(100% - 260px);
+    }
+
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-shadow: 0 0 18px rgba(37, 99, 235, 0.8);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      font-size: 12px;
+      color: #e0f2fe;
+      box-shadow:
+        0 0 0 1px rgba(30,64,175,0.8),
+        0 10px 30px rgba(15,23,42,1);
+    }
+
+    .user-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.4);
+    }
+
+    /* KPI cards */
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(4,12,27,0.93), rgba(3,8,23,0.97));
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,1),
+        0 18px 40px rgba(15, 23, 42, 0.95),
+        0 0 32px rgba(37, 99, 235, 0.22);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: all 0.22s ease-out;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset-inline: -40%;
+      top: -80%;
+      height: 80%;
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.24), transparent 70%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset-inline: -40%;
+      bottom: -120%;
+      height: 100%;
+      background: radial-gradient(circle at 100% 100%, rgba(30,64,175,0.42), transparent 70%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 0 0 1px rgba(148,163,184,0.6),
+        0 24px 52px rgba(15, 23, 42, 1),
+        0 0 38px rgba(56, 189, 248, 0.32);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .card-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at 0 0, rgba(15,23,42,0.96), rgba(15,23,42,1));
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .pill-positive {
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      color: #bbf7d0;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,1),
+        0 0 15px rgba(22, 163, 74, 0.6);
+    }
+
+    .pill-negative {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.8);
+      color: #fecaca;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,1),
+        0 0 15px rgba(248, 113, 113, 0.7);
+    }
+
+    .list {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    /* CHART GRID */
+
+    .grid-charts {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+
+    .chart-card-body {
+      margin-top: 8px;
+    }
+
+    .chart-wrapper {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.95);
+      box-shadow:
+        inset 0 0 0 1px rgba(15,23,42,0.8),
+        0 18px 40px rgba(15,23,42,1);
+      height: 280px;
+      position: relative;
+    }
+
+    .chart-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* PER BET CHART */
+
+    .chart-full-wrapper {
+      background: rgba(15, 23, 42, 0.97);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.95);
+      box-shadow:
+        inset 0 0 0 1px rgba(15,23,42,0.8),
+        0 18px 40px rgba(15,23,42,1);
+      height: 280px;
+      position: relative;
+    }
+
+    .chart-full-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    @media (max-width: 1100px) {
+      .sidebar { display:none; }
+      .main {
+        margin-left:0;
+        width:100%;
+        padding:16px 12px 24px;
+      }
+      .grid-kpi {
+        grid-template-columns: minmax(0,1fr);
+      }
+      .grid-charts {
+        grid-template-columns: minmax(0,1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><span>SB</span></div>
+      <div>
+        <div class="brand-text-title">SỔ CƯỢC ĐẦU TƯ</div>
+        <div class="brand-text-sub">Quản lý bankroll như CEO</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-title">Điều hướng</div>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link" href="home.html">
+          <span class="icon">📊</span>
+          <span>Dashboard kèo</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="home.html">
+          <span class="icon">📘</span>
+          <span>Sổ kèo</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link active" href="stats.html">
+          <span class="icon">📈</span>
+          <span>Thống kê</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <span class="nav-link" style="opacity:0.6;cursor:not-allowed;">
+          <span class="icon">⚙️</span>
+          <span>Cài đặt (coming)</span>
+        </span>
+      </li>
+    </ul>
+
+    <button class="logout-btn" onclick="logout()">
+      <span>🚪</span>
+      <span>Đăng xuất</span>
+    </button>
+
+    <div class="sidebar-footer">
+      Mentaluz • bankroll stats
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="main-header">
+      <div>
+        <div class="page-title">Thống kê hiệu suất kèo</div>
+        <div class="page-subtitle">Tổng quan ROI, winrate và lãi / lỗ theo ngày, theo từng kèo</div>
+      </div>
+      <div class="user-pill">
+        <span class="user-dot"></span>
+        <span>Đã đăng nhập</span>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="grid-kpi">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Tổng lãi / lỗ</div>
+          <div class="card-badge">P&L</div>
+        </div>
+        <div class="card-body">
+          <div id="kpiTotalProfit" class="kpi-value">0 đ</div>
+          <div class="kpi-sub">Tổng tất cả kèo đã nhập</div>
+          <div id="kpiTotalProfitPill" class="pill pill-positive" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Tổng tiền cược & ROI</div>
+          <div class="card-badge">Bankroll</div>
+        </div>
+        <div class="card-body">
+          <div id="kpiTotalStake" class="kpi-value">0 đ</div>
+          <div class="kpi-sub">Tổng số tiền đã đặt cược</div>
+          <div id="kpiRoiPill" class="pill pill-positive" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Winrate & phân bố kèo</div>
+          <div class="card-badge">Tỷ lệ kèo</div>
+        </div>
+        <div class="card-body">
+          <div id="kpiWinrate" class="kpi-value">0%</div>
+          <div class="kpi-sub">Trên tổng số kèo đã có kết quả</div>
+          <div class="list" id="kpiResultBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS ROW 1 -->
+    <section class="grid-charts">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Lãi / lỗ theo ngày</div>
+          <div class="card-badge">Daily P&L</div>
+        </div>
+        <div class="card-body chart-card-body">
+          <div class="chart-wrapper">
+            <canvas id="chartDaily"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Winrate theo loại kết quả</div>
+          <div class="card-badge">Distribution</div>
+        </div>
+        <div class="card-body chart-card-body">
+          <div class="chart-wrapper">
+            <canvas id="chartResultPie"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHART ROW 2 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Lãi / lỗ theo từng kèo</div>
+        <div class="card-badge">Per bet timeline</div>
+      </div>
+      <div class="card-body">
+        <div class="chart-full-wrapper">
+          <canvas id="chartPerBet"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+    import {
+      getFirestore, collection, query, where, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByR0DGb1IJLo4u5Ou3oGxgt753kc9WrwM",
+      authDomain: "quan-ly-45547.firebaseapp.com",
+      projectId: "quan-ly-45547",
+      storageBucket: "quan-ly-45547.appspot.com",
+      messagingSenderId: "135975261370",
+      appId: "1:135975261370:web:a9e90f245b910948321e83"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+
+    const kpiTotalProfitEl = document.getElementById("kpiTotalProfit");
+    const kpiTotalProfitPill = document.getElementById("kpiTotalProfitPill");
+    const kpiTotalStakeEl = document.getElementById("kpiTotalStake");
+    const kpiRoiPill = document.getElementById("kpiRoiPill");
+    const kpiWinrateEl = document.getElementById("kpiWinrate");
+    const kpiResultBreakdownEl = document.getElementById("kpiResultBreakdown");
+
+    let chartDaily, chartPerBet, chartResultPie;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+      await loadStats();
+    });
+
+    function calcProfit(b) {
+      if (b.result === "win") return b.amount * (b.odds - 1);
+      if (b.result === "lose") return -b.amount;
+      if (b.result === "cashout") return b.cashoutAmount - b.amount;
+      return 0;
+    }
+
+    async function loadStats() {
+      if (!currentUser) return;
+
+      const q = query(
+        collection(db, "bets"),
+        where("uid", "==", currentUser.uid)
+      );
+      const snap = await getDocs(q);
+
+      const bets = [];
+      snap.forEach(docSnap => {
+        bets.push({ id: docSnap.id, ...docSnap.data() });
+      });
+
+      if (bets.length === 0) {
+        renderEmptyUI();
+        renderCharts({
+          dailyDates: [],
+          dailyProfits: [],
+          perBetLabels: [],
+          perBetProfits: [],
+          win: 0, lose: 0, cashout: 0, pending: 0
+        });
+        return;
+      }
+
+      // sort theo thời gian tạo
+      bets.sort((a, b) => {
+        const ta = a.createdAt?.seconds
+          ? a.createdAt.seconds * 1000
+          : new Date(a.createdAt).getTime();
+        const tb = b.createdAt?.seconds
+          ? b.createdAt.seconds * 1000
+          : new Date(b.createdAt).getTime();
+        return ta - tb;
+      });
+
+      let totalProfit = 0;
+      let totalStake = 0;
+
+      const dailyMap = {};
+      const perBetLabels = [];
+      const perBetProfits = [];
+
+      let win = 0, lose = 0, cashout = 0, pending = 0;
+
+      bets.forEach((b, idx) => {
+        const profit = typeof b.profit === "number" ? b.profit : calcProfit(b);
+        totalProfit += profit;
+        totalStake += Number(b.amount) || 0;
+
+        const date = b.date || "N/A";
+        dailyMap[date] = (dailyMap[date] || 0) + profit;
+
+        const matchLabel = b.match ? b.match : `Kèo ${idx + 1}`;
+        perBetLabels.push(`${idx + 1}. ${matchLabel}`);
+        perBetProfits.push(profit);
+
+        if (b.result === "win") win++;
+        else if (b.result === "lose") lose++;
+        else if (b.result === "cashout") cashout++;
+        else pending++;
+      });
+
+      const roi = totalStake > 0 ? (totalProfit / totalStake) * 100 : 0;
+      const settled = win + lose + cashout;
+      const winrate = settled > 0 ? (win / settled) * 100 : 0;
+
+      // KPI UI
+      kpiTotalProfitEl.textContent = `${totalProfit.toFixed(2)} đ`;
+      kpiTotalStakeEl.textContent = `${totalStake.toFixed(2)} đ`;
+      kpiWinrateEl.textContent = `${winrate.toFixed(1)}%`;
+
+      kpiTotalProfitPill.style.display = "inline-flex";
+      if (totalProfit >= 0) {
+        kpiTotalProfitPill.className = "pill pill-positive";
+        kpiTotalProfitPill.innerHTML = `📈 Lãi ròng +${totalProfit.toFixed(2)} đ`;
+      } else {
+        kpiTotalProfitPill.className = "pill pill-negative";
+        kpiTotalProfitPill.innerHTML = `📉 Lỗ ròng ${totalProfit.toFixed(2)} đ`;
+      }
+
+      kpiRoiPill.style.display = "inline-flex";
+      if (roi >= 0) {
+        kpiRoiPill.className = "pill pill-positive";
+        kpiRoiPill.innerHTML = `📊 ROI +${roi.toFixed(2)}%`;
+      } else {
+        kpiRoiPill.className = "pill pill-negative";
+        kpiRoiPill.innerHTML = `📊 ROI ${roi.toFixed(2)}%`;
+      }
+
+      kpiResultBreakdownEl.innerHTML = `
+        <div class="list-row"><span>Win:</span><span>${win}</span></div>
+        <div class="list-row"><span>Lose:</span><span>${lose}</span></div>
+        <div class="list-row"><span>Cashout:</span><span>${cashout}</span></div>
+        <div class="list-row"><span>Pending:</span><span>${pending}</span></div>
+        <div class="list-row"><span>Tổng kèo:</span><span>${bets.length}</span></div>
+      `;
+
+      const dailyDates = Object.keys(dailyMap).sort();
+      const dailyProfits = dailyDates.map(d => dailyMap[d]);
+
+      renderCharts({
+        dailyDates,
+        dailyProfits,
+        perBetLabels,
+        perBetProfits,
+        win, lose, cashout, pending
+      });
+    }
+
+    function renderEmptyUI() {
+      kpiTotalProfitEl.textContent = "0 đ";
+      kpiTotalStakeEl.textContent = "0 đ";
+      kpiWinrateEl.textContent = "0%";
+      kpiTotalProfitPill.style.display = "none";
+      kpiRoiPill.style.display = "none";
+      kpiResultBreakdownEl.textContent = "Chưa có dữ liệu.";
+    }
+
+    function renderCharts(data) {
+      const {
+        dailyDates,
+        dailyProfits,
+        perBetLabels,
+        perBetProfits,
+        win, lose, cashout, pending
+      } = data;
+
+      const dailyCtx = document.getElementById("chartDaily").getContext("2d");
+      const perBetCtx = document.getElementById("chartPerBet").getContext("2d");
+      const resultPieCtx = document.getElementById("chartResultPie").getContext("2d");
+
+      if (chartDaily) chartDaily.destroy();
+      if (chartPerBet) chartPerBet.destroy();
+      if (chartResultPie) chartResultPie.destroy();
+
+      // Gradient cho daily chart
+      const gradient = dailyCtx.createLinearGradient(0, 0, 0, 280);
+      gradient.addColorStop(0, "rgba(56,189,248,0.45)");
+      gradient.addColorStop(1, "rgba(15,23,42,0.1)");
+
+      chartDaily = new Chart(dailyCtx, {
+        type: "line",
+        data: {
+          labels: dailyDates,
+          datasets: [{
+            label: "Lãi / lỗ theo ngày",
+            data: dailyProfits,
+            borderColor: "#38bdf8",
+            backgroundColor: gradient,
+            tension: 0.35,
+            pointRadius: 4,
+            pointHoverRadius: 5,
+            pointBackgroundColor: "#e0f2fe",
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          devicePixelRatio: window.devicePixelRatio || 1,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.parsed.y.toFixed(2)} đ`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9ca3af", maxRotation: 0 },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: false,
+              ticks: { color: "#9ca3af" },
+              grid: { color: "rgba(148,163,184,0.25)" },
+              suggestedMin: dailyProfits.length ? Math.min(...dailyProfits) - 5 : 0,
+              suggestedMax: dailyProfits.length ? Math.max(...dailyProfits) + 5 : 10
+            }
+          }
+        }
+      });
+
+      chartPerBet = new Chart(perBetCtx, {
+        type: "bar",
+        data: {
+          labels: perBetLabels,
+          datasets: [{
+            label: "Lãi / lỗ từng kèo",
+            data: perBetProfits,
+            backgroundColor: perBetProfits.map(v =>
+              v >= 0 ? "rgba(34,197,94,0.82)" : "rgba(248,113,113,0.9)"
+            ),
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          devicePixelRatio: window.devicePixelRatio || 1,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.parsed.y.toFixed(2)} đ`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: "#9ca3af",
+                maxRotation: 0,
+                autoSkip: true,
+                maxTicksLimit: 10
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: false,
+              ticks: { color: "#9ca3af" },
+              grid: { color: "rgba(148,163,184,0.25)" },
+              suggestedMin: perBetProfits.length ? Math.min(...perBetProfits) - 10 : 0,
+              suggestedMax: perBetProfits.length ? Math.max(...perBetProfits) + 10 : 10
+            }
+          }
+        }
+      });
+
+      chartResultPie = new Chart(resultPieCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Win", "Lose", "Cashout", "Pending"],
+          datasets: [{
+            data: [win, lose, cashout, pending],
+            backgroundColor: [
+              "rgba(34,197,94,0.85)",
+              "rgba(248,113,113,0.9)",
+              "rgba(250,204,21,0.9)",
+              "rgba(148,163,184,0.9)"
+            ],
+            borderColor: "#020617",
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          devicePixelRatio: window.devicePixelRatio || 1,
+          plugins: {
+            legend: {
+              position: "top",
+              labels: {
+                color: "#e5e7eb",
+                boxWidth: 14
+              }
+            }
+          },
+          cutout: "60%"
+        }
+      });
+    }
+
+    window.logout = function () {
+      signOut(auth);
+    };
+  </script>
+</body>
+</html>

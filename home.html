@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Cược Đầu Tư - Blue Electric</title>
+
+  <style>
+    :root {
+      --bg-main: #020617;
+      --bg-card: rgba(6, 15, 32, 0.96);
+      --bg-card-soft: rgba(10, 20, 45, 0.9);
+      --bg-sidebar: rgba(3, 10, 26, 0.95);
+
+      --accent: #3b82f6;
+      --accent-strong: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --accent-glow: rgba(56, 189, 248, 0.65);
+
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+
+      --danger: #f97373;
+      --warning: #fbbf24;
+      --success: #22c55e;
+
+      --border-subtle: rgba(148, 163, 184, 0.26);
+      --shadow-soft: 0 26px 60px rgba(15, 23, 42, 0.95);
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.2), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(30, 64, 175, 0.38), transparent 55%),
+        #020617;
+    }
+
+    /* ========== SIDEBAR ========== */
+
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.98) 0%, rgba(7,12,30,0.98) 55%, rgba(2,6,23,0.98) 100%);
+      border-right: 1px solid rgba(15, 23, 42, 0.9);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset-block: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      box-shadow: 18px 0 45px rgba(15, 23, 42, 0.9);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 210deg, #1d4ed8, #22d3ee, #0ea5e9, #60a5fa, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      font-weight: 800;
+      font-size: 18px;
+      position: relative;
+      box-shadow:
+        0 0 20px rgba(59, 130, 246, 0.75),
+        0 0 4px rgba(15, 23, 42, 0.9);
+    }
+
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #1e293b, #020617);
+    }
+
+    .brand-logo span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-text-title {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin: 8px 4px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+    }
+
+    .nav-item {
+      margin-bottom: 5px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease-out;
+      background: radial-gradient(circle at 0 0, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: "";
+      position: absolute;
+      inset-inline: -40%;
+      top: -160%;
+      height: 180%;
+      background: radial-gradient(circle at 50% 0, rgba(56,189,248,0.24), transparent 60%);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+    }
+
+    .nav-link span.icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #0b1220, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #9ca3af;
+      box-shadow: inset 0 0 0 1px rgba(30, 64, 175, 0.5);
+    }
+
+    .nav-link:hover {
+      color: #e5e7eb;
+      border-color: rgba(56, 189, 248, 0.6);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(15,23,42,0.95);
+    }
+
+    .nav-link:hover::before {
+      opacity: 0.9;
+      transform: translateY(0);
+    }
+
+    .nav-link.active {
+      color: #f9fafb;
+      border-color: rgba(56, 189, 248, 0.9);
+      background:
+        linear-gradient(120deg, rgba(15,23,42,1) 0%, rgba(15,23,42,0.98) 30%, rgba(8,47,73,0.98) 100%);
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.5),
+        0 16px 40px rgba(37, 99, 235, 0.7);
+    }
+
+    .nav-link.active span.icon {
+      color: #e0f2fe;
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.8),
+        0 0 15px rgba(56, 189, 248, 0.9);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .logout-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: radial-gradient(circle at 0 0, rgba(127,29,29,0.26), rgba(15,23,42,1));
+      color: #fecaca;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease-out;
+      box-shadow: 0 10px 30px rgba(127,29,29,0.7);
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-1px);
+      background: radial-gradient(circle at 10% 0, rgba(248,113,113,0.4), rgba(15,23,42,1));
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+
+    .main {
+      margin-left: 260px;
+      padding: 22px 26px 30px;
+      width: calc(100% - 260px);
+    }
+
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-shadow: 0 0 18px rgba(37, 99, 235, 0.8);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      font-size: 12px;
+      color: #e0f2fe;
+      box-shadow:
+        0 0 0 1px rgba(30,64,175,0.8),
+        0 10px 30px rgba(15,23,42,1);
+    }
+
+    .user-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.4);
+    }
+
+    /* ========== GRID / CARDS ========== */
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset-inline: -30%;
+      top: -80%;
+      height: 80%;
+      background:
+        radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.22), transparent 70%);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset-inline: -40%;
+      bottom: -120%;
+      height: 100%;
+      background: radial-gradient(circle at 100% 100%, rgba(30,64,175,0.38), transparent 70%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .card-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at 0 0, rgba(15,23,42,0.9), rgba(15,23,42,1));
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      margin-top: 4px;
+    }
+
+    /* CAPITAL */
+
+    .capital-main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .capital-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .capital-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .capital-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #capitalBox {
+      font-size: 13px;
+      color: #cbd5f5;
+    }
+
+    .pill-profit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      font-size: 11px;
+      color: #bbf7d0;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,1),
+        0 0 15px rgba(22, 163, 74, 0.6);
+    }
+
+    .pill-profit.negative {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,1),
+        0 0 15px rgba(248, 113, 113, 0.75);
+    }
+
+    /* FORMS */
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: radial-gradient(circle at 0 0, rgba(15,23,42,0.96), rgba(15,23,42,1));
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: all 0.16s ease-out;
+    }
+
+    input::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+      font-size: 12px;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(56, 189, 248, 0.95);
+      box-shadow:
+        0 0 0 1px rgba(56,189,248,0.8),
+        0 0 18px rgba(37,99,235,0.9);
+      background: radial-gradient(circle at 0 0, #020617, #020617);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.17s ease-out;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 6px;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9, #38bdf8);
+      color: #f9fafb;
+      box-shadow:
+        0 0 0 1px rgba(59,130,246,0.9),
+        0 18px 40px rgba(37, 99, 235, 0.9);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: radial-gradient(circle at 0 0, rgba(15,23,42,1), rgba(15,23,42,0.98));
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(56, 189, 248, 0.8);
+      color: var(--text-main);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(15,23,42,1);
+    }
+
+    /* TABLE */
+
+    .card-table {
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,1),
+        0 20px 50px rgba(15,23,42,1);
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(15,23,42,1), rgba(30,64,175,1));
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.95);
+      text-align: center;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 11px;
+      color: #cbd5f5;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    tbody tr:hover {
+      background: radial-gradient(circle at 0 0, rgba(37, 99, 235, 0.48), rgba(15, 23, 42, 1));
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      border-radius: 999px;
+      padding: 5px 11px;
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      color: #fecaca;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.28);
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(248, 113, 113, 0.7);
+    }
+
+    .btn-warning {
+      background: rgba(250, 204, 21, 0.18);
+      border-radius: 999px;
+      padding: 5px 11px;
+      border: 1px solid rgba(250, 204, 21, 0.8);
+      color: #fef9c3;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-warning:hover {
+      background: rgba(250, 204, 21, 0.28);
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.7);
+    }
+
+    .profit-positive {
+      color: #4ade80;
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(34,197,94,0.7);
+    }
+
+    .profit-negative {
+      color: #f97373;
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(248,113,113,0.7);
+    }
+
+    #summary {
+      font-size: 13px;
+      margin-top: 10px;
+      color: var(--text-muted);
+    }
+
+    /* MODAL */
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.9);
+      backdrop-filter: blur(12px);
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .modal {
+      background: radial-gradient(circle at 0 0, rgba(37,99,235,0.38), #020617 64%);
+      width: 360px;
+      max-width: 92vw;
+      padding: 18px 18px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(59,130,246,0.9);
+      box-shadow: 0 28px 70px rgba(15,23,42,1);
+    }
+
+    .modal h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #bfdbfe;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .modal-actions button {
+      font-size: 12px;
+      padding: 7px 11px;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px 12px 24px;
+      }
+
+      .grid {
+        grid-template-columns: minmax(0,1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><span>SB</span></div>
+      <div>
+        <div class="brand-text-title">SỔ CƯỢC ĐẦU TƯ</div>
+        <div class="brand-text-sub">Quản lý bankroll như CEO</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-title">Điều hướng</div>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link active">
+          <span class="icon">📊</span>
+          <span>Dashboard kèo</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link">
+          <span class="icon">📘</span>
+          <span>Sổ kèo</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="stats.html">
+          <span class="icon">📈</span>
+          <span>Thống kê</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link">
+          <span class="icon">⚙️</span>
+          <span>Cài đặt (coming)</span>
+        </a>
+      </li>
+    </ul>
+
+    <button class="logout-btn" onclick="logout()">
+      <span>🚪</span>
+      <span>Đăng xuất</span>
+    </button>
+
+    <div class="sidebar-footer">
+      Mentaluz • bankroll manager
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="main-header">
+      <div>
+        <div class="page-title">Sổ Cược Đầu Tư</div>
+        <div class="page-subtitle">Theo dõi vốn & hiệu suất từng kèo theo style blue electric</div>
+      </div>
+      <div class="user-pill">
+        <span class="user-dot"></span>
+        <span>Đã đăng nhập</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- CARD VỐN -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Tổng quan vốn</div>
+          <div class="card-badge">Bankroll</div>
+        </div>
+        <div class="card-body capital-main">
+          <p id="capitalBox" class="capital-sub">Đang tải...</p>
+          <div class="capital-row">
+            <div>
+              <div class="capital-label">Hiệu suất tổng</div>
+              <div id="totalProfitPill" class="pill-profit">
+                <span>⏳</span>
+                <span>Đang tính...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD LỌC -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Lọc kèo</div>
+          <div class="card-badge">Filter</div>
+        </div>
+        <div class="card-body">
+          <label for="filterDate">Lọc theo ngày</label>
+          <input type="date" id="filterDate">
+          <button class="btn-secondary" onclick="clearFilter()">Xóa lọc</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARD NHẬP KÈO -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Nhập kèo mới</div>
+        <div class="card-badge">Thêm kèo</div>
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div>
+            <label for="date">Ngày</label>
+            <input type="date" id="date">
+          </div>
+          <div>
+            <label for="match">Trận đấu</label>
+            <input type="text" id="match" placeholder="VD: Arsenal vs Brentford">
+          </div>
+        </div>
+
+        <div class="form-row-3" style="margin-top:8px;">
+          <div>
+            <label for="bet">Kèo đặt</label>
+            <input type="text" id="bet" placeholder="VD: U2.5, Arsenal -1/1.5">
+          </div>
+          <div>
+            <label for="amount">Tiền cược</label>
+            <input type="number" id="amount" placeholder="VD: 50, 100">
+          </div>
+          <div>
+            <label for="odds">Tỷ lệ</label>
+            <input type="number" step="0.01" id="odds" placeholder="VD: 1.95">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:8px;">
+          <div>
+            <label for="result">Kết quả</label>
+            <select id="result">
+              <option value="pending">Chưa có</option>
+              <option value="win">Thắng</option>
+              <option value="lose">Thua</option>
+              <option value="cashout">Cashout</option>
+            </select>
+          </div>
+          <div>
+            <label for="cashoutAmount">Số tiền cashout (nếu có)</label>
+            <input type="number" step="0.01" id="cashoutAmount" placeholder="Tổng nhận nếu cashout">
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="saveBet()">Lưu kèo</button>
+      </div>
+    </section>
+
+    <!-- CARD DANH SÁCH KÈO -->
+    <section class="card card-table">
+      <div class="card-header">
+        <div class="card-title">Danh sách kèo</div>
+        <div class="card-badge">History</div>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Trận</th>
+            <th>Kèo</th>
+            <th>Tiền</th>
+            <th>Tỷ lệ</th>
+            <th>KQ</th>
+            <th>Lãi/Lỗ</th>
+            <th>Xoá</th>
+            <th>Cập nhật</th>
+          </tr>
+          </thead>
+          <tbody id="betList"></tbody>
+        </table>
+
+        <p id="summary"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div id="editModal" class="modal-bg">
+    <div class="modal">
+      <h3>Cập nhật kèo</h3>
+
+      <label for="editResult">Kết quả</label>
+      <select id="editResult">
+        <option value="pending">Chưa có</option>
+        <option value="win">Thắng</option>
+        <option value="lose">Thua</option>
+        <option value="cashout">Cashout</option>
+      </select>
+
+      <label for="editCashoutAmount" style="margin-top:6px;">Số tiền cashout</label>
+      <input type="number" step="0.01" id="editCashoutAmount" placeholder="Tổng nhận nếu cashout">
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Đóng</button>
+        <button class="btn-primary" style="width:auto;box-shadow:none;" onclick="saveEdit()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, query, where, getDocs,
+      deleteDoc, doc, updateDoc, getDoc
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByR0DGb1IJLo4u5Ou3oGxgt753kc9WrwM",
+      authDomain: "quan-ly-45547.firebaseapp.com",
+      projectId: "quan-ly-45547",
+      storageBucket: "quan-ly-45547.appspot.com",
+      messagingSenderId: "135975261370",
+      appId: "1:135975261370:web:a9e90f245b910948321e83"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let editingId = null;
+
+    const dateInput = document.getElementById("date");
+    const matchInput = document.getElementById("match");
+    const betInput = document.getElementById("bet");
+    const amountInput = document.getElementById("amount");
+    const oddsInput = document.getElementById("odds");
+    const resultInput = document.getElementById("result");
+    const cashoutAmountInput = document.getElementById("cashoutAmount");
+
+    const editResultInput = document.getElementById("editResult");
+    const editCashoutAmountInput = document.getElementById("editCashoutAmount");
+
+    const betListEl = document.getElementById("betList");
+    const summaryEl = document.getElementById("summary");
+    const filterInput = document.getElementById("filterDate");
+    const capitalBox = document.getElementById("capitalBox");
+    const totalProfitPill = document.getElementById("totalProfitPill");
+
+    const INITIAL_CAPITAL = 100;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+      await loadBets();
+    });
+
+    function calcProfit(b) {
+      if (b.result === "win") return b.amount * (b.odds - 1);
+      if (b.result === "lose") return -b.amount;
+      if (b.result === "cashout") return b.cashoutAmount - b.amount;
+      return 0;
+    }
+
+    window.saveBet = async function () {
+      if (!currentUser) return alert("Chưa đăng nhập");
+
+      if (!dateInput.value || !matchInput.value || !betInput.value ||
+        !amountInput.value || !oddsInput.value) {
+        alert("Nhập đủ ngày, trận, kèo, tiền, tỷ lệ.");
+        return;
+      }
+
+      const isoDate = new Date(dateInput.value).toISOString().split("T")[0];
+
+      const data = {
+        uid: currentUser.uid,
+        date: isoDate,
+        match: matchInput.value,
+        bet: betInput.value,
+        amount: Number(amountInput.value),
+        odds: Number(oddsInput.value),
+        result: resultInput.value,
+        cashoutAmount: Number(cashoutAmountInput.value || 0),
+        createdAt: new Date()
+      };
+
+      data.profit = calcProfit(data);
+
+      await addDoc(collection(db, "bets"), data);
+
+      matchInput.value = "";
+      betInput.value = "";
+      amountInput.value = "";
+      oddsInput.value = "";
+      cashoutAmountInput.value = "";
+
+      await loadBets();
+    };
+
+    window.loadBets = async function () {
+      if (!currentUser) return;
+
+      betListEl.innerHTML = "";
+      summaryEl.textContent = "Đang tải kèo...";
+
+      const q = query(collection(db, "bets"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+
+      const bets = [];
+      snap.forEach((docSnap) => {
+        bets.push({ id: docSnap.id, ...docSnap.data() });
+      });
+
+      bets.sort((a, b) => {
+        const ta = a.createdAt?.seconds
+          ? a.createdAt.seconds * 1000
+          : new Date(a.createdAt).getTime();
+        const tb = b.createdAt?.seconds
+          ? b.createdAt.seconds * 1000
+          : new Date(b.createdAt).getTime();
+        return tb - ta;
+      });
+
+      let totalProfit = 0;
+      const filter = filterInput.value;
+      let visibleCount = 0;
+
+      bets.forEach((b) => {
+        if (filter && filter !== b.date) return;
+
+        const profit = calcProfit(b);
+        totalProfit += profit;
+        visibleCount++;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${b.date}</td>
+          <td>${b.match}</td>
+          <td>${b.bet}</td>
+          <td>${b.amount}</td>
+          <td>${b.odds}</td>
+          <td>${b.result}</td>
+          <td class="${profit >= 0 ? "profit-positive" : "profit-negative"}">
+            ${profit >= 0 ? "+" : ""}${profit.toFixed(2)}
+          </td>
+          <td><button class="btn-danger" onclick="deleteBet('${b.id}')">Xoá</button></td>
+          <td><button class="btn-warning" onclick="openEdit('${b.id}')">Sửa</button></td>
+        `;
+        betListEl.appendChild(tr);
+      });
+
+      if (visibleCount === 0) {
+        summaryEl.textContent = "Chưa có kèo nào.";
+      } else {
+        summaryEl.textContent = `Tổng lãi/lỗ: ${totalProfit.toFixed(2)} đ (${visibleCount} kèo)`;
+      }
+
+      const capitalNow = INITIAL_CAPITAL + totalProfit;
+      capitalBox.textContent =
+        `Vốn gốc: ${INITIAL_CAPITAL} đ | Vốn hiện tại: ${capitalNow.toFixed(2)} đ`;
+
+      if (totalProfit >= 0) {
+        totalProfitPill.classList.remove("negative");
+        totalProfitPill.innerHTML = `<span>📈</span><span>+${totalProfit.toFixed(2)} đ</span>`;
+      } else {
+        totalProfitPill.classList.add("negative");
+        totalProfitPill.innerHTML = `<span>📉</span><span>${totalProfit.toFixed(2)} đ</span>`;
+      }
+    };
+
+    window.deleteBet = async function (id) {
+      if (!confirm("Xóa kèo này?")) return;
+      await deleteDoc(doc(db, "bets", id));
+      await loadBets();
+    };
+
+    window.openEdit = async function (id) {
+      editingId = id;
+      const snap = await getDoc(doc(db, "bets", id));
+      const b = snap.data();
+
+      editResultInput.value = b.result;
+      editCashoutAmountInput.value = b.cashoutAmount ?? 0;
+
+      document.getElementById("editModal").style.display = "flex";
+    };
+
+    window.closeModal = function () {
+      document.getElementById("editModal").style.display = "none";
+    };
+
+    window.saveEdit = async function () {
+      if (!editingId) return;
+
+      const ref = doc(db, "bets", editingId);
+      const snap = await getDoc(ref);
+      const oldData = snap.data();
+
+      const newData = {
+        ...oldData,
+        result: editResultInput.value,
+        cashoutAmount: Number(editCashoutAmountInput.value || 0)
+      };
+      newData.profit = calcProfit(newData);
+
+      await updateDoc(ref, {
+        result: newData.result,
+        cashoutAmount: newData.cashoutAmount,
+        profit: newData.profit
+      });
+
+      closeModal();
+      await loadBets();
+    };
+
+    window.clearFilter = function () {
+      filterInput.value = "";
+      loadBets();
+    };
+
+    window.logout = function () {
+      signOut(auth);
+    };
+  </script>
+</body>
+</html>

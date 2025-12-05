@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - Sổ Cược</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f2f6fc;
+    }
+    .card {
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+
+<body>
+<div class="container mt-5" style="max-width: 420px;">
+  <div class="card p-4">
+
+    <h3 class="text-center mb-3">🔐 Đăng nhập / Đăng ký</h3>
+
+    <input type="email" id="email" class="form-control mb-3" placeholder="Email">
+    <input type="password" id="password" class="form-control mb-3" placeholder="Mật khẩu">
+
+    <button class="btn btn-primary w-100 mb-2" onclick="login()">Đăng nhập</button>
+    <button class="btn btn-secondary w-100 mb-2" onclick="register()">Đăng ký</button>
+    <button class="btn btn-link w-100" onclick="forgotPassword()">Quên mật khẩu?</button>
+
+    <p id="authStatus" class="text-center text-muted mt-3"></p>
+
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyByR0DGb1IJLo4u5Ou3oGxgt753kc9WrwM",
+    authDomain: "quan-ly-45547.firebaseapp.com",
+    projectId: "quan-ly-45547",
+    storageBucket: "quan-ly-45547.appspot.com",
+    messagingSenderId: "135975261370",
+    appId: "1:135975261370:web:a9e90f245b910948321e83"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  window.login = function () {
+    const email = document.getElementById("email").value;
+    const pw = document.getElementById("password").value;
+
+    signInWithEmailAndPassword(auth, email, pw)
+      .then(() => {
+        window.location.href = "home.html"; // chuyển trang
+      })
+      .catch(err => alert("❌ Lỗi đăng nhập: " + err.message));
+  }
+
+  window.register = function () {
+    const email = document.getElementById("email").value;
+    const pw = document.getElementById("password").value;
+
+    createUserWithEmailAndPassword(auth, email, pw)
+      .then(() => alert("✔ Tạo tài khoản thành công"))
+      .catch(err => alert("❌ Lỗi: " + err.message));
+  }
+
+  window.forgotPassword = function () {
+    const email = document.getElementById("email").value;
+    sendPasswordResetEmail(auth, email)
+      .then(() => alert("✔ Email đặt lại mật khẩu đã được gửi! Kiểm tra cả SPAM."))
+      .catch(err => alert("❌ Lỗi: " + err.message));
+  }
+</script>
+
+</body>
+</html>
